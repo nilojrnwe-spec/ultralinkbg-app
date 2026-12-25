@@ -1,8 +1,7 @@
-
 name: Build APK UltraLinkBG
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 jobs:
   build:
