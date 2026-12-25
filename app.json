@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "UltraLinkBG",
+    "slug": "ultralinkbg-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "br.com.ultralinkbg.assinante"
+    }
+  }
+}
