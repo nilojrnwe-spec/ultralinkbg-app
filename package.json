@@ -13,5 +13,8 @@
     "react": "18.3.1",
     "react-native": "0.76.5",
     "react-native-webview": "13.12.5"
+  },
+  "resolutions": {
+    "kotlin-version": "1.9.25"
   }
 }
