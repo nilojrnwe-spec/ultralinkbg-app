@@ -284,3 +284,106 @@ export default function App() {
           </View>
           {pdfModal.url ? (
             <WebView
+              source={{ uri: pdfModal.url }}
+              style={s.flex}
+              javaScriptEnabled
+              domStorageEnabled
+            />
+          ) : null}
+        </SafeAreaView>
+      </Modal>
+
+      <View style={s.tabs}>
+        {[
+          ["faturas", "Login"],
+          ["speedtest", "Speedtest"],
+          ["suporte", "Suporte"],
+        ].map(([k, l]) => (
+          <TouchableOpacity key={k} style={s.flex} onPress={() => setAba(k)}>
+            <Text style={[s.tabTxt, aba === k && s.tabOn]}>{l}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  tela: { flex: 1, backgroundColor: "#0f172a" },
+  flex: { flex: 1 },
+  fundoLogoImg: { opacity: 0.14 },
+  veudefundo: { flex: 1, backgroundColor: "rgba(248, 250, 252, 0.86)" },
+  topo: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 14,
+    backgroundColor: "#1e293b",
+  },
+  marca: { color: "#fff", fontSize: 18, fontWeight: "700", flex: 1, marginRight: 10 },
+  tag: {
+    backgroundColor: "#15803d",
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "700",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 99,
+  },
+  box: { padding: 16, gap: 10, flexGrow: 1 },
+  h1: { fontSize: 20, fontWeight: "700", color: "#0f172a" },
+  lbl: { fontSize: 13, fontWeight: "700", color: "#0f172a" },
+  row: { flexDirection: "row", gap: 8 },
+  in: {
+    borderWidth: 1,
+    borderColor: "#94a3b8",
+    borderRadius: 8,
+    padding: 11,
+    backgroundColor: "rgba(255, 255, 255, 0.94)",
+    color: "#0f172a",
+  },
+  area: { minHeight: 85, textAlignVertical: "top" },
+  err: { color: "#b91c1c", fontSize: 13 },
+  btnDark: {
+    backgroundColor: "#0f172a",
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    justifyContent: "center",
+  },
+  btnGreen: {
+    backgroundColor: "#15803d",
+    borderRadius: 8,
+    padding: 13,
+    alignItems: "center",
+  },
+  btnBlue: {
+    backgroundColor: "#1d4ed8",
+    borderRadius: 8,
+    padding: 13,
+    alignItems: "center",
+  },
+  btnOutline: {
+    borderWidth: 1,
+    borderColor: "#0f172a",
+    borderRadius: 8,
+    padding: 10,
+    alignItems: "center",
+    marginTop: 4,
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+  },
+  txt: { color: "#fff", fontWeight: "700" },
+  txtDark: { color: "#0f172a", fontWeight: "700" },
+  card: {
+    backgroundColor: "rgba(255, 255, 255, 0.94)",
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 8,
+    padding: 12,
+    gap: 5,
+  },
+  bold: { fontWeight: "700", color: "#0f172a" },
+  sub: { color: "#475569", fontSize: 13 },
+  tabs: { flexDirection: "row", backgroundColor: "#1e293b", paddingVertical: 12 },
+  tabTxt: { color: "#94a3b8", textAlign: "center", fontWeight: "700", fontSize: 13 },
+  tabOn: { color: "#fff" },
+});
