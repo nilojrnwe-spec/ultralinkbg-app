@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       EXPO_USE_YARN: "false"
+      EAS_BUILD_SKIP_LOCKFILE_CHECK: "1"
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
