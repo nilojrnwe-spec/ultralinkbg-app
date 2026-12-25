@@ -10,14 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       EXPO_USE_YARN: "false"
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci || npm install
-      - run: npx eas-cli build -p android --profile preview --non-interactive
+      - run: npx --yes eas-cli@latest build -p android --profile preview --non-interactive
