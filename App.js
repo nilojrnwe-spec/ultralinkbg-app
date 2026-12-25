@@ -311,8 +311,8 @@ export default function App() {
 const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: "#0f172a" },
   flex: { flex: 1 },
-  fundoLogoImg: { opacity: 0.14 },
-  veudefundo: { flex: 1, backgroundColor: "rgba(248, 250, 252, 0.86)" },
+  fundoLogoImg: { opacity: 0.55 },
+  veudefundo: { flex: 1, backgroundColor: "rgba(248, 250, 252, 0.38)" },
   topo: {
     flexDirection: "row",
     justifyContent: "space-between",
