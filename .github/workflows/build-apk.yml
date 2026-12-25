@@ -1,20 +1,8 @@
-name: Build APK UltraLinkBG
+- name: Install dependencies
+        run: npm install --no-audit --no-fund
 
-on:
-  workflow_dispatch: {}
-  push:
-    branches: [main]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      EXPO_USE_YARN: "false"
-      EAS_BUILD_SKIP_LOCKFILE_CHECK: "1"
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npx --yes eas-cli@latest build -p android --profile preview --non-interactive
+      - name: Build APK with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_BUILD_SKIP_LOCKFILE_CHECK: "1"
+        run: npx --yes eas-cli@latest build -p android --profile preview --non-interactive
