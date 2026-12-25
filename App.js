@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
+  Modal,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -13,8 +14,14 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { WebView } from 'react-native-webview';
 
 const API_BASE = 'https://ultralinkbg-backend.onrender.com';
+
+const TEST_PROVIDERS = [
+  { key: 'fast', label: 'Fast.com', url: 'https://fast.com' },
+  { key: 'ookla', label: 'Speedtest (Ookla)', url: 'https://www.speedtest.net' },
+];
 
 function formatarCpfCnpj(valor) {
   const d = String(valor || '').replace(/\D/g, '').slice(0, 14);
@@ -36,7 +43,13 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
   const [cliente, setCliente] = useState(null);
-  const [filtro, setFiltro] = useState('abertas'); // abertas | pagas | todas
+  const [filtro, setFiltro] = useState('abertas');
+
+  const [speedModalVisible, setSpeedModalVisible] = useState(false);
+  const [provedorIdx, setProvedorIdx] = useState(0);
+  const [webviewLoading, setWebviewLoading] = useState(true);
+
+  const provedorAtual = TEST_PROVIDERS[provedorIdx] || TEST_PROVIDERS[0];
 
   async function consultarCliente() {
     const limpo = cpfInput.replace(/\D/g, '');
@@ -88,6 +101,11 @@ export default function App() {
     await Linking.openURL(url);
   }
 
+  function abrirSpeedtestModal() {
+    setWebviewLoading(true);
+    setSpeedModalVisible(true);
+  }
+
   const faturasFiltradas = useMemo(() => {
     const lista = cliente?.faturas || [];
     if (filtro === 'abertas') return lista.filter((f) => !f.pago);
@@ -107,9 +125,14 @@ export default function App() {
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="light-content" backgroundColor="#0B132B" />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <Text style={styles.brand}>UltraLinkBG</Text>
-          <Text style={styles.subtitle}>Central do Assinante • Faturas e Plano</Text>
+        <View style={styles.headerRow}>
+          <View style={styles.headerTextWrap}>
+            <Text style={styles.brand}>UltraLinkBG</Text>
+            <Text style={styles.subtitle}>Central do Assinante • Faturas e Plano</Text>
+          </View>
+          <TouchableOpacity style={styles.speedBtn} onPress={abrirSpeedtestModal}>
+            <Text style={styles.speedBtnText}>Teste de velocidade</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.card}>
@@ -250,6 +273,65 @@ export default function App() {
           </>
         ) : null}
       </ScrollView>
+
+      <Modal
+        visible={speedModalVisible}
+        animationType="slide"
+        onRequestClose={() => setSpeedModalVisible(false)}
+      >
+        <SafeAreaView style={styles.modalSafe}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Teste de velocidade</Text>
+            <TouchableOpacity
+              style={styles.closeBtn}
+              onPress={() => setSpeedModalVisible(false)}
+            >
+              <Text style={styles.closeBtnText}>Fechar</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.providerRow}>
+            {TEST_PROVIDERS.map((p, idx) => (
+              <TouchableOpacity
+                key={p.key}
+                style={[styles.providerBtn, idx === provedorIdx && styles.providerBtnActive]}
+                onPress={() => {
+                  setProvedorIdx(idx);
+                  setWebviewLoading(true);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.providerText,
+                    idx === provedorIdx && styles.providerTextActive,
+                  ]}
+                >
+                  {p.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={styles.webviewWrap}>
+            {webviewLoading ? (
+              <View style={styles.webviewLoading}>
+                <ActivityIndicator size="large" color="#38BDF8" />
+                <Text style={styles.loadingLabel}>Carregando {provedorAtual.label}...</Text>
+              </View>
+            ) : null}
+            <WebView
+              key={provedorAtual.url}
+              source={{ uri: provedorAtual.url }}
+              javaScriptEnabled
+              domStorageEnabled
+              startInLoadingState
+              onLoadStart={() => setWebviewLoading(true)}
+              onLoadEnd={() => setWebviewLoading(false)}
+              style={styles.webview}
+            />
+          </View>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -257,9 +339,25 @@ export default function App() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0B132B' },
   container: { padding: 16, paddingBottom: 32 },
-  header: { marginBottom: 16 },
-  brand: { color: '#FFFFFF', fontSize: 26, fontWeight: '800' },
-  subtitle: { color: '#94A3B8', fontSize: 13, marginTop: 2 },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 16,
+  },
+  headerTextWrap: { flex: 1 },
+  brand: { color: '#FFFFFF', fontSize: 25, fontWeight: '800' },
+  subtitle: { color: '#94A3B8', fontSize: 12, marginTop: 2 },
+  speedBtn: {
+    backgroundColor: '#1E293B',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+  },
+  speedBtnText: { color: '#38BDF8', fontWeight: '700', fontSize: 12 },
   card: {
     backgroundColor: '#111C3A',
     borderRadius: 14,
@@ -346,4 +444,46 @@ const styles = StyleSheet.create({
     borderColor: '#334155',
   },
   btnSecondaryText: { color: '#E2E8F0', fontWeight: '600', fontSize: 13 },
+  modalSafe: { flex: 1, backgroundColor: '#0B132B' },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E293B',
+  },
+  modalTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  closeBtn: {
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  closeBtnText: { color: '#F8FAFC', fontWeight: '700', fontSize: 13 },
+  providerRow: { flexDirection: 'row', gap: 8, padding: 12 },
+  providerBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: '#111C3A',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#1E293B',
+  },
+  providerBtnActive: { backgroundColor: '#0284C7', borderColor: '#38BDF8' },
+  providerText: { color: '#94A3B8', fontWeight: '600', fontSize: 13 },
+  providerTextActive: { color: '#FFFFFF' },
+  webviewWrap: { flex: 1, backgroundColor: '#FFFFFF' },
+  webview: { flex: 1 },
+  webviewLoading: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#0B132B',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 2,
+    gap: 10,
+  },
+  loadingLabel: { color: '#CBD5E1', fontSize: 13 },
 });
