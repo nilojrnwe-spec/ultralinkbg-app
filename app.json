@@ -4,6 +4,9 @@
     "slug": "ultralink-bg",
     "owner": "ultralinkbg-telecom",
     "version": "1.0.0",
+    "android": {
+      "package": "br.com.ultralinkbg.app"
+    },
     "extra": {
       "eas": {
         "projectId": "82b71a49-aa69-4972-a00f-f4d482938441"
