@@ -312,4 +312,9 @@ const s = StyleSheet.create({
     padding: 12,
     gap: 5,
   },
-  bold: { fontWeight: "70
+  bold: { fontWeight: "700", color: "#0f172a" },
+  sub: { color: "#475569", fontSize: 13 },
+  tabs: { flexDirection: "row", backgroundColor: "#1e293b", paddingVertical: 12 },
+  tabTxt: { color: "#94a3b8", textAlign: "center", fontWeight: "700", fontSize: 13 },
+  tabOn: { color: "#fff" },
+});
