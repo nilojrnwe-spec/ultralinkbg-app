@@ -7,6 +7,16 @@
     "android": {
       "package": "br.com.ultralinkbg.app"
     },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "82b71a49-aa69-4972-a00f-f4d482938441"
