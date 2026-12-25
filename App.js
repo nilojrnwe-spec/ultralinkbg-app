@@ -9,6 +9,7 @@ import {
   Linking,
   ScrollView,
   ActivityIndicator,
+  Modal,
   StyleSheet,
 } from "react-native";
 import { WebView } from "react-native-webview";
@@ -27,6 +28,8 @@ const fmtCpfCnpj = (d) => {
   }
   return d;
 };
+const linhaValida = (linha) =>
+  Boolean(linha && String(linha).trim() && !String(linha).includes("*"));
 
 export default function App() {
   const [aba, setAba] = useState("faturas");
@@ -38,6 +41,7 @@ export default function App() {
   const [pixAtivo, setPixAtivo] = useState("");
   const [linhaAtiva, setLinhaAtiva] = useState("");
   const [copiado, setCopiado] = useState("");
+  const [pdfModal, setPdfModal] = useState({ visivel: false, url: "", titulo: "" });
 
   const copiar = (txt, label) => {
     const v = (txt || "").trim();
@@ -73,8 +77,8 @@ export default function App() {
       setFaturas(lista);
 
       const aberta = lista.find((f) => !f.pago) || lista[0] || {};
-      setPixAtivo(aberta.pixCopiaECola || "");
-      setLinhaAtiva(aberta.linhaDigitavel || "");
+      setPixAtivo(aberta.pixCopiaCola || "");
+      setLinhaAtiva(linhaValida(aberta.linhaDigitavel) ? aberta.linhaDigitavel : "");
 
       if (!lista.length) setErro("Nenhuma fatura encontrada para este CPF.");
     } catch {
@@ -150,48 +154,63 @@ export default function App() {
             </>
           ) : null}
 
-          {faturas.map((f, i) => (
-            <View key={String(f.id ?? i)} style={s.card}>
-              <Text style={s.bold}>
-                Venc.: {f.vencimento || "--/--/----"} • R$ {f.valor || "0,00"}
-              </Text>
-              <Text style={s.sub}>
-                {f.referencia || "Mensalidade"} • {f.situacao || (f.pago ? "Pago" : "Em Aberto")}
-              </Text>
-              <View style={s.row}>
-                {f.pixCopiaECola ? (
-                  <TouchableOpacity
-                    style={[s.btnGreen, s.flex]}
-                    onPress={() => {
-                      setPixAtivo(f.pixCopiaECola);
-                      copiar(f.pixCopiaECola, "Pix");
-                    }}
-                  >
-                    <Text style={s.txt}>Copiar Pix</Text>
-                  </TouchableOpacity>
+          {faturas.map((f, i) => {
+            const temLinha = linhaValida(f.linhaDigitavel);
+            return (
+              <View key={String(f.id ?? i)} style={s.card}>
+                <Text style={s.bold}>
+                  Venc.: {f.vencimento || "--/--/----"} • R$ {f.valor || "0,00"}
+                </Text>
+                <Text style={s.sub}>
+                  {f.referencia || "Mensalidade"} •{" "}
+                  {f.situacao || (f.pago ? "Pago" : "Em Aberto")}
+                </Text>
+                {f.pixCopiaCola ? (
+                  <Text style={s.sub} numberOfLines={2}>
+                    Pix: {f.pixCopiaECola}
+                  </Text>
                 ) : null}
-                {f.linhaDigitavel ? (
+                <View style={s.row}>
+                  {f.pixCopiaCola ? (
+                    <TouchableOpacity
+                      style={[s.btnGreen, s.flex]}
+                      onPress={() => {
+                        setPixAtivo(f.pixCopiaECola);
+                        copiar(f.pixCopiaECola, "Pix");
+                      }}
+                    >
+                      <Text style={s.txt}>Copiar Pix</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {temLinha ? (
+                    <TouchableOpacity
+                      style={[s.btnBlue, s.flex]}
+                      onPress={() => {
+                        setLinhaAtiva(f.linhaDigitavel);
+                        copiar(f.linhaDigitavel, "Boleto");
+                      }}
+                    >
+                      <Text style={s.txt}>Copiar Boleto</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+                {f.linkPdf ? (
                   <TouchableOpacity
-                    style={[s.btnBlue, s.flex]}
-                    onPress={() => {
-                      setLinhaAtiva(f.linhaDigitavel);
-                      copiar(f.linhaDigitavel, "Boleto");
-                    }}
+                    style={s.btnOutline}
+                    onPress={() =>
+                      setPdfModal({
+                        visivel: true,
+                        url: f.linkPdf,
+                        titulo: `2.ª via • ${f.vencimento || "Fatura"}`,
+                      })
+                    }
                   >
-                    <Text style={s.txt}>Copiar Boleto</Text>
+                    <Text style={s.txtDark}>Ver 2.ª via no app</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
-              {f.linkPdf ? (
-                <TouchableOpacity
-                  style={s.btnOutline}
-                  onPress={() => Linking.openURL(f.linkPdf)}
-                >
-                  <Text style={s.txtDark}>Abrir PDF / 2ª via</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          ))}
+            );
+          })}
         </ScrollView>
       )}
 
@@ -227,6 +246,33 @@ export default function App() {
         </ScrollView>
       )}
 
+      <Modal
+        visible={pdfModal.visivel}
+        animationType="slide"
+        onRequestClose={() => setPdfModal({ visivel: false, url: "", titulo: "" })}
+      >
+        <SafeAreaView style={s.tela}>
+          <View style={s.topo}>
+            <Text style={s.marca} numberOfLines={1}>
+              {pdfModal.titulo || "2.ª via"}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setPdfModal({ visivel: false, url: "", titulo: "" })}
+            >
+              <Text style={s.txt}>Fechar</Text>
+            </TouchableOpacity>
+          </View>
+          {pdfModal.url ? (
+            <WebView
+              source={{ uri: pdfModal.url }}
+              style={s.flex}
+              javaScriptEnabled
+              domStorageEnabled
+            />
+          ) : null}
+        </SafeAreaView>
+      </Modal>
+
       <View style={s.tabs}>
         {[
           ["faturas", "Boletos"],
@@ -252,7 +298,7 @@ const s = StyleSheet.create({
     padding: 14,
     backgroundColor: "#1e293b",
   },
-  marca: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  marca: { color: "#fff", fontSize: 18, fontWeight: "700", flex: 1, marginRight: 10 },
   tag: {
     backgroundColor: "#15803d",
     color: "#fff",
