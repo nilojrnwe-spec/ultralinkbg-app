@@ -1,11 +1,13 @@
 {
   "expo": {
     "name": "UltraLinkBG",
-    "slug": "ultralinkbg-app",
+    "slug": "ultralink-bg",
+    "owner": "ultralinkbg-telecom",
     "version": "1.0.0",
-    "orientation": "portrait",
-    "android": {
-      "package": "br.com.ultralinkbg.assinante"
+    "extra": {
+      "eas": {
+        "projectId": "82b71a49-aa69-4972-a00f-f4d482938441"
+      }
     }
   }
 }
